@@ -1,0 +1,75 @@
+## 🚀 Full Setup: Uptime Kuma (Docker) + Docker App Monitoring + Grafana Dashboard + Alerts
+✅ 1️⃣ Install & Configure Uptime Kuma in Docker (with Docker socket)
+Mounting the Docker socket allows Uptime Kuma to interact with other Docker containers directly.
+🔹 Run Uptime Kuma container:
+```
+docker run -d \
+  --name uptime-kuma \
+  --restart=always \
+  -p 3001:3001 \
+  -v /opt/uptime-kuma:/app/data \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  louislam/uptime-kuma:latest
+``` 
+✅ Explanation:
+-v /var/run/docker.sock:/var/run/docker.sock: This lets Kuma check Docker container statuses.
+Access Kuma at:
+ http://<EC2-PUBLIC-IP>:3001
+
+✅ 2️⃣ Add Monitors for Your Dockerized Application
+Example Dockerized App:
+```
+docker run -d \
+  --name my-app \
+  -p 8000:8000 \
+  my-app-image:latest
+```
+In Uptime Kuma UI:
+Go to New Monitor.
+Monitor Type: Docker (since we mounted the socket).
+Choose your container from the list (e.g., my-app).
+Configure health check parameters:
+Alert if container is not running.
+Optionally, add an HTTP(s) monitor:
+URL: http://localhost:8000/health
+Save the monitor.
+
+✅ 3️⃣ Configure Alerts in Uptime Kuma
+Go to Settings → Notifications and set up methods like:
+Slack
+Discord
+Telegram
+Email
+PagerDuty
+Assign the notification to your monitors under Edit Monitor → Notifications.
+🔔 Now Kuma will trigger alerts on downtime or performance issues.
+
+✅ 4️⃣ Expose Uptime Kuma API for Metrics
+Uptime Kuma doesn’t have a direct API for Prometheus metrics per se, but it exposes the /metrics endpoint once Prometheus Exporter is enabled.
+Enable Prometheus Exporter:
+Go to Settings → Prometheus Exporter.
+Enable it on port 3001 with path /metrics.
+Now metrics are available at:
+http://<EC2-PUBLIC-IP>:3001/metrics
+
+
+✅ 5️⃣ Configure Grafana to Visualize Kuma Metrics
+Step 1: Add Prometheus as Data Source
+In Grafana:
+Go to Settings → Data Sources → Add data source.
+Select Prometheus.
+URL: http://<PROMETHEUS-IP>:9090.
+Step 2: Ensure Prometheus scrapes Kuma
+Example prometheus.yml config:
+```
+scrape_configs:
+  - job_name: 'uptime-kuma'
+    basic_auth: 
+       username: 'your-username' 
+       password: 'your-password'
+    static_configs:
+      - targets: ['<EC2-PRIVATE-IP>:3001']
+```
+Reload Prometheus to pick up the changes.
+
+Step 3: Build Grafana Dashboard : 18667 or 18278

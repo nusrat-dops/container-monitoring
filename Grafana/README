@@ -1,0 +1,54 @@
+## Installing Grafana: Grafana installed on Linux
+
+1. Installing Grafana on Linux (Ubuntu/Debian)
+- Update system packages:
+```
+sudo apt update && sudo apt upgrade -y
+```
+- Add the Grafana APT repository:
+```
+sudo apt install -y software-properties-common
+wget -q -O - https://packages.grafana.com/gpg.key | sudo apt-key add -
+sudo add-apt-repository "deb https://packages.grafana.com/oss/deb stable main"
+```
+- Install Grafana:
+```
+sudo apt-get update 
+sudo apt-get install -y grafana
+Start and enable Grafana service:
+sudo systemctl enable grafana-server 
+sudo systemctl start grafana-server 
+sudo systemctl status grafana-server 
+```
+- Verify installation:
+```
+grafana-server -v
+```
+ - Access Grafana at: http://server-ip:3000
+
+-  Default Login: admin / admin
+
+2. Running Grafana with Docker
+- Pull the Grafana Docker image:
+```
+docker pull grafana/grafana
+```
+- Run Grafana in a container:
+``` 
+docker run -d --name=grafana -p 3000:3000 grafana/grafana
+```
+- Accessing Grafana Web Interface ``` http://localhost:3000 ```
+
+A- dding Prometheus as a Data Source
+- Log in to Grafana Web UI (http://localhost:3000).
+- Click on "Configuration" → "Data Sources".
+- Click "Add data source" and select Prometheus
+- Enter the Prometheus server URL: http://localhost:9090
+- Click "Save & Test" to verify the connection
+- Adding Alerts to Dashboards
+
+#### In the panel editor, go to the "Alert" tab.
+- Click "Create Alert Rule".
+- Define conditions (e.g., CPU usage > 80% for 5 minutes).
+- Choose notification channels (e.g., email, Slack, PagerDuty).
+- Save and apply the alert.

@@ -1,0 +1,156 @@
+## To create a Slack App from your Slack workspace, follow these steps:
+
+- Step 1: Go to Slack API
+Open Slack API.
+Click "Create an App".
+
+- Step 2: Choose App Creation Method
+Select "From scratch".
+
+- Step 3: Configure App Details
+App Name: Enter a name (e.g., Grafana Alerts).
+Workspace: Choose your Slack workspace.
+Click Create App.
+
+- Step 4: Enable Incoming Webhooks
+In the App settings, go to "Incoming Webhooks".
+Click "Activate Incoming Webhooks" (toggle it on).
+Click "Add New Webhook to Workspace".
+Select the Slack channel where alerts should be sent.
+Click Allow.
+Copy the Webhook URL (you will need it for integrations like Grafana).
+
+- Step 5: (Optional) Configure Bot Permissions
+If your app needs to send messages programmatically:
+Go to OAuth & Permissions.
+Under Scopes, add:
+chat:write (to send messages).
+chat:write.public (to send messages to public channels).
+Click "Install to Workspace".
+Copy the Bot User OAuth Token.
+
+- Step 6: Test the Webhook
+You can test it using cURL:
+curl -X POST -H 'Content-type: application/json' --data '{"text":"Hello from Slack App!"}' YOUR_WEBHOOK_URL
+
+If successful, the message should appear in your Slack channel.
+
+Next Steps
+Use the Webhook URL in Grafana Alerting or other integrations.
+Add additional functionalities like event subscriptions and interactivity.
+Let me know if you need further assistance! 🚀
+To integrate Grafana Loki with Slack for error log notifications, follow these steps:
+
+Step 1: Create a Slack Incoming Webhook
+Open Slack and go to Slack API.
+Click "Create an App" → "From scratch".
+Enter a name (e.g., Grafana Alerts) and select your Slack workspace.
+Click "Create App".
+In the Features section, select Incoming Webhooks and enable it.
+Click "Add New Webhook to Workspace".
+Choose a Slack channel where alerts should be sent.
+Click "Allow", then copy the Webhook URL.
+
+Step 2: Configure Slack Notification Channel in Grafana
+Open Grafana and go to Alerting → Notification channels.
+Click "Add channel".
+Set Name (e.g., Slack-Loki).
+In Type, select Slack.
+Paste the Slack Webhook URL copied earlier.
+Set Optional Fields:
+Mention Groups (@channel, @here).
+Icon URL for custom alerts.
+Click Save.
+
+Step 3: Create Loki Alert Rule
+Open Grafana and navigate to Alerting → Alert Rules.
+Click "Create Alert Rule".
+Select Loki data source and define the query:
+ {job="my-app"} |= "error"
+
+
+Set an evaluation interval (e.g., 1m).
+Define Condition (e.g., Count() > 0).
+Assign the Slack notification channel (Slack-Loki).
+Click Save Rule.
+
+Step 4: Verify Alerts
+Trigger an error in logs.
+Check Slack for notifications.
+This setup ensures that Loki sends error log alerts to your Slack channel automatically. Let me know if you need fine-tuning!
+
+Perfect! Here's a complete and structured setup to achieve everything you described:
+
+To send alerts based on specific status codes (404 and 500 errors) from Loki logs in Grafana, follow these steps:
+
+1. Ensure Loki Logs are Properly Labeled
+Make sure logs sent to Loki have the following labels:
+server: Server name or IP address.
+container: Container name.
+status_code: Extracted status code from logs.
+reason: Description or error message in the logs.
+Promtail config should already include these labels using a regex pipeline or parsing method.
+
+2. Create a Grafana Dashboard Panel for Error Logs
+Create a new panel or open an existing one.
+
+
+Use the following LogQL query to filter logs for 404 and 500 status codes:
+
+ ``` {status_code=~"404|500"}```
+ This query captures all logs with status codes 404 and 500.
+
+
+
+3. Create Alerts for Logs
+In the panel editor, go to the Alert tab and click Create Alert.
+
+
+Set Conditions to trigger the alert:
+
+
+Click Add Condition.
+
+
+Set When to:
+
+
+Count of logs is greater than 0 for logs with status_code=404 or 500.
+You can specify a time frame (e.g., last 5 minutes).
+Example condition:
+
+ WHEN count() of query ({status_code=~"404|500"}) is above 0
+
+
+Evaluate Every: Set the evaluation interval (e.g., 1 minute).
+
+
+For: Ensure it remains 0s to trigger immediately when the condition is met.
+
+
+
+4. Customize the Alert Message
+In the Notification Message section, you can use template variables to include dynamic values in the alert. Use the following alert message format:
+```
+🚨 Log Alert Triggered 🚨
+Server: {{ $labels.server }}
+Container: {{ $labels.container }}
+Status Code: {{ $labels.status_code }}
+Reason: {{ $labels.reason }}
+```
+{{ $labels.<label_name> }} extracts the respective log labels for server, container, status_code, and reason.
+
+5. Add Notification Channel
+Go to Alerting > Notification channels in Grafana.
+Add a new channel (e.g., Slack, email, Microsoft Teams, etc.).
+Slack Example: Provide the webhook URL for Slack and configure the channel name.
+Email Example: Provide the email addresses for notification.
+Save the notification channel.
+
+6. Link the Notification Channel to the Alert
+In the Alert configuration panel, link the notification channel you created.
+Save the alert.
+
+7. Testing the Alert
+Force an error (e.g., a 404 or 500 log entry).
+Ensure the alert is triggered, and the notification is sent with the server, container, status code, and reason.
